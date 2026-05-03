@@ -1,0 +1,157 @@
+{% extends 'coaching/base.html' %}
+
+{% block title %}Sales Coach — Scorecard{% endblock %}
+
+{% block content %}
+<h1>Scorecard</h1>
+<p class="subtitle">Attempt {{ response.attempt_number }} — 
+    {{ scenario.session.scenario_type|title }} customer</p>
+
+{% if any_fails %}
+<div class="fail-banner">
+    <h3>⚠ Critical Issue Detected</h3>
+    <p>One or more pass/fail checks failed. These are flagged 
+    separately from your score because they represent behaviours 
+    that can seriously damage customer relationships regardless 
+    of how well you scored overall.</p>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Overall Score</h2>
+    <p style="font-size: 2.5rem; font-weight: bold; color: #c8a96e;">
+        {{ score.total_score }}<span style="font-size: 1.2rem; 
+        color: #888;">/20</span>
+    </p>
+    <div class="score-bar">
+        <div class="score-fill" 
+             style="width: {{ score.total_score|floatformat:0 }}0%">
+        </div>
+    </div>
+    <p style="margin-top: 1rem;">{{ score.overall_summary }}</p>
+</div>
+
+<div class="card">
+    <h2>Dimension Scores</h2>
+
+    <p><strong>Acknowledgement</strong> — 
+        {{ score.acknowledgement_score }}/5</p>
+    <div class="score-bar">
+        <div class="score-fill" 
+             style="width: {{ score.acknowledgement_score }}0%">
+        </div>
+    </div>
+    <p style="color: #666; margin-bottom: 1.5rem;">
+        {{ score.acknowledgement_feedback }}</p>
+
+    <p><strong>Tone and Politeness</strong> — 
+        {{ score.tone_score }}/5</p>
+    <div class="score-bar">
+        <div class="score-fill" 
+             style="width: {{ score.tone_score }}0%">
+        </div>
+    </div>
+    <p style="color: #666; margin-bottom: 1.5rem;">
+        {{ score.tone_feedback }}</p>
+
+    <p><strong>Clarity</strong> — 
+        {{ score.clarity_score }}/5</p>
+    <div class="score-bar">
+        <div class="score-fill" 
+             style="width: {{ score.clarity_score }}0%">
+        </div>
+    </div>
+    <p style="color: #666; margin-bottom: 1.5rem;">
+        {{ score.clarity_feedback }}</p>
+
+    <p><strong>Solution Orientation</strong> — 
+        {{ score.solution_score }}/5</p>
+    <div class="score-bar">
+        <div class="score-fill" 
+             style="width: {{ score.solution_score }}0%">
+        </div>
+    </div>
+    <p style="color: #666; margin-bottom: 1.5rem;">
+        {{ score.solution_feedback }}</p>
+</div>
+
+<div class="card">
+    <h2>Pass/Fail Checks</h2>
+
+    <p><strong>Pressure Language</strong> —
+        <span class="{{ score.pressure_result|lower }}">
+            {{ score.pressure_result }}
+        </span>
+    </p>
+    <p style="color: #666; margin-bottom: 1rem;">
+        {{ score.pressure_feedback }}</p>
+
+    <p><strong>Blame or Dismissal</strong> —
+        <span class="{{ score.blame_result|lower }}">
+            {{ score.blame_result }}
+        </span>
+    </p>
+    <p style="color: #666; margin-bottom: 1rem;">
+        {{ score.blame_feedback }}</p>
+
+    <p><strong>False Promises</strong> —
+        <span class="{{ score.promises_result|lower }}">
+            {{ score.promises_result }}
+        </span>
+    </p>
+    <p style="color: #666;">{{ score.promises_feedback }}</p>
+</div>
+
+{% if score.total_score < 12 %}
+<div style="background: var(--surface); border: 1px solid var(--border); 
+            border-left: 3px solid var(--accent); padding: 1rem 1.25rem; 
+            margin-bottom: 1.5rem;">
+    <div style="font-family: var(--mono); font-size: 10px; color: var(--accent); 
+                letter-spacing: 0.12em; text-transform: uppercase; 
+                margin-bottom: 0.4rem;">Try Again</div>
+    <p style="font-size: 12px; color: var(--muted2);">
+        Read the feedback above carefully, then have another go at the same scenario. 
+        Most people improve significantly on their second attempt.
+    </p>
+    <div class="btn-row">
+        <a href="{% url 'retry' scenario.id %}" class="btn btn-primary">Try This Scenario Again</a>
+        <a href="{% url 'home' %}" class="btn">Choose a Different Scenario</a>
+        <a href="{% url 'progress' %}" class="btn">View Progress</a>
+    </div>
+</div>
+{% elif score.total_score < 17 %}
+<div style="background: var(--surface); border: 1px solid var(--border); 
+            border-left: 3px solid var(--warning); padding: 1rem 1.25rem; 
+            margin-bottom: 1.5rem;">
+    <div style="font-family: var(--mono); font-size: 10px; color: var(--warning); 
+                letter-spacing: 0.12em; text-transform: uppercase; 
+                margin-bottom: 0.4rem;">Good Effort</div>
+    <p style="font-size: 12px; color: var(--muted2);">
+        A solid attempt with room to improve. Try the same scenario again 
+        focusing on your weakest dimension.
+    </p>
+    <div class="btn-row">
+        <a href="{% url 'retry' scenario.id %}" class="btn btn-primary">Try Again</a>
+        <a href="{% url 'home' %}" class="btn">New Session</a>
+        <a href="{% url 'progress' %}" class="btn">View Progress</a>
+    </div>
+</div>
+{% else %}
+<div style="background: var(--surface); border: 1px solid var(--border); 
+            border-left: 3px solid #00c864; padding: 1rem 1.25rem; 
+            margin-bottom: 1.5rem;">
+    <div style="font-family: var(--mono); font-size: 10px; color: #00c864; 
+                letter-spacing: 0.12em; text-transform: uppercase; 
+                margin-bottom: 0.4rem;">Strong Performance</div>
+    <p style="font-size: 12px; color: var(--muted2);">
+        Well handled. Try a different scenario type to broaden your practice.
+    </p>
+    <div class="btn-row">
+        <a href="{% url 'home' %}" class="btn btn-primary">Try a New Scenario</a>
+        <a href="{% url 'retry' scenario.id %}" class="btn">Try Again</a>
+        <a href="{% url 'progress' %}" class="btn">View Progress</a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

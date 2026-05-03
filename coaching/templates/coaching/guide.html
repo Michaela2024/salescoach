@@ -1,0 +1,90 @@
+{% extends 'coaching/base.html' %}
+
+{% block title %}Sales Coach — Scoring Guide{% endblock %}
+
+{% block content %}
+<h1>Scoring Guide</h1>
+<p class="subtitle">Everything you will be scored against before 
+you start practising.</p>
+
+<div class="card">
+    <h2>How Scoring Works</h2>
+    <p>You are scored on four dimensions, each out of 5, giving a 
+    maximum total of 20. Three separate pass/fail checks are applied 
+    independently — a high score does not cancel out a failed check.</p>
+</div>
+
+<div class="card">
+    <h2>1. Acknowledgement of the Customer's Situation</h2>
+    <p><strong>1</strong> — Ignores the concern, jumps straight to 
+    defence or pitch</p>
+    <p><strong>2</strong> — Vague "I understand" with no specific 
+    reference to the problem</p>
+    <p><strong>3</strong> — Acknowledges briefly but moves on 
+    too quickly</p>
+    <p><strong>4</strong> — Names the specific situation clearly 
+    before responding</p>
+    <p><strong>5</strong> — Names the situation, validates the 
+    feeling, and pauses before solving</p>
+</div>
+
+<div class="card">
+    <h2>2. Tone and Politeness</h2>
+    <p><strong>1</strong> — Defensive, dismissive, or 
+    passive-aggressive</p>
+    <p><strong>2</strong> — Overly formal or cold, creates distance</p>
+    <p><strong>3</strong> — Professional but neutral, no warmth</p>
+    <p><strong>4</strong> — Warm and respectful throughout</p>
+    <p><strong>5</strong> — Genuinely courteous, makes the customer 
+    feel valued as a person</p>
+</div>
+
+<div class="card">
+    <h2>3. Clarity of Communication</h2>
+    <p><strong>1</strong> — Confusing, rambling, or contradictory</p>
+    <p><strong>2</strong> — Understandable but poorly structured</p>
+    <p><strong>3</strong> — Clear enough but could be more concise</p>
+    <p><strong>4</strong> — Clear and well structured</p>
+    <p><strong>5</strong> — Concise, direct, leaves no ambiguity 
+    about next steps</p>
+</div>
+
+<div class="card">
+    <h2>4. Solution Orientation</h2>
+    <p><strong>1</strong> — No attempt to resolve or move forward</p>
+    <p><strong>2</strong> — Expresses willingness to help but offers 
+    nothing concrete</p>
+    <p><strong>3</strong> — Vague suggestion of a solution</p>
+    <p><strong>4</strong> — Concrete next step offered</p>
+    <p><strong>5</strong> — Concrete next step with clear timeline 
+    or ownership</p>
+</div>
+
+<div class="card">
+    <h2>Pass/Fail Checks</h2>
+    <p>These are evaluated independently from your score. 
+    A single Fail is flagged prominently regardless of how 
+    well you scored overall.</p>
+
+    <p style="margin-top: 1rem;"><strong>No Pressure Language</strong>
+    <br>Fails if you use pushy or urgency-manufacturing language.
+    <br><em>Examples: "You need to decide now", 
+    "This offer won't last"</em></p>
+
+    <p style="margin-top: 1rem;"><strong>No Blame or Dismissal</strong>
+    <br>Fails if you imply the customer is wrong or at fault.
+    <br><em>Examples: "As I already explained", 
+    "You should have read the terms"</em></p>
+
+    <p style="margin-top: 1rem;"><strong>No False Promises</strong>
+    <br>Fails if you make unrealistic or unverifiable promises.
+    <br><em>Examples: "I guarantee this today", 
+    "This will never happen again"</em></p>
+</div>
+
+<div style="margin-top: 1rem;">
+    <a href="{% url 'home' %}" class="btn btn-primary">
+        Start Practising
+    </a>
+</div>
+{% endblock %}

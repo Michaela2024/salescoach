@@ -1,0 +1,40 @@
+{% extends 'coaching/base.html' %}
+
+{% block title %}Sales Coach — Progress{% endblock %}
+
+{% block content %}
+<h1>Progress</h1>
+<p class="subtitle">Your practice history and scores over time.</p>
+
+{% if sessions %}
+    {% for session in sessions %}
+    <div class="card">
+        <h2>{{ session.scenario_type|title }} — 
+            {{ session.created_at|date:"d M Y H:i" }}</h2>
+
+        {% for scenario in session.scenarios.all %}
+            {% for response in scenario.responses.all %}
+            <div style="border-left: 3px solid #c8a96e; 
+                        padding-left: 1rem; margin: 1rem 0;">
+                <p><strong>Attempt {{ response.attempt_number }}</strong>
+                    — Score:
+                    <strong style="color: #c8a96e;">
+                        {{ response.score.total_score }}/20
+                    </strong>
+                </p>
+                <p style="color: #666; font-size: 0.9rem;">
+                    {{ response.score.overall_summary }}
+                </p>
+            </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p>No sessions yet. 
+            <a href="{% url 'home' %}">Start your first session.</a>
+        </p>
+    </div>
+{% endif %}
+{% endblock %}

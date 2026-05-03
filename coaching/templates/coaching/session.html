@@ -1,0 +1,170 @@
+{% extends 'coaching/base.html' %}
+{% block title %}SalesCoach — Session{% endblock %}
+{% block content %}
+
+<div class="eyebrow">{{ scenario.session.scenario_type|title }} Customer</div>
+<h1>Attempt <span>{{ attempt_number }}</span></h1>
+
+<div class="card">
+    <h2>Customer Scenario</h2>
+    <p id="scenario-text" style="font-size:14px; color:#efefef; line-height:1.8;">
+        {{ scenario.text }}
+    </p>
+    <div style="margin-top:1rem;">
+        <button id="tts-btn" class="btn" onclick="speakScenario()">
+            🔊 Hear Scenario
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Your Response</h2>
+    <p>Respond as you would on a real call. You will be scored on acknowledgement, tone, clarity, and solution orientation.</p>
+    <form method="POST" action="{% url 'submit_response' scenario.id %}">
+        {% csrf_token %}
+
+        <div style="margin-top:1rem; display:flex; gap:0.75rem; align-items:center;">
+            <button type="button" id="mic-btn" class="btn btn-primary" onclick="toggleSpeech()">
+                🎤 Start Speaking
+            </button>
+            <span id="mic-status" style="font-family:var(--mono); font-size:10px;
+                  color:var(--muted); letter-spacing:0.1em; text-transform:uppercase;">
+                Ready
+            </span>
+        </div>
+
+        <textarea name="response_text"
+          id="response-text"
+          placeholder="Your spoken response will appear here, or type directly..."></textarea>
+
+        <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Submit Response</button>
+            <a href="{% url 'guide' %}" class="btn">View Scoring Guide</a>
+            <a href="{% url 'home' %}" class="btn">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+// ── TTS: SPEAK THE SCENARIO ──
+function speakScenario() {
+    const text = document.getElementById('scenario-text').innerText;
+
+    if (!('speechSynthesis' in window)) {
+        alert('Text-to-speech is not supported in this browser. Please use Chrome.');
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-GB';
+    utterance.rate = 0.95;
+    utterance.pitch = 1.0;
+
+    const btn = document.getElementById('tts-btn');
+    btn.textContent = '⏹ Stop';
+    btn.onclick = stopScenario;
+
+    utterance.onend = function() {
+        btn.textContent = '🔊 Hear Scenario';
+        btn.onclick = speakScenario;
+    };
+
+    window.speechSynthesis.speak(utterance);
+}
+
+function stopScenario() {
+    window.speechSynthesis.cancel();
+    const btn = document.getElementById('tts-btn');
+    btn.textContent = '🔊 Hear Scenario';
+    btn.onclick = speakScenario;
+}
+
+// Auto-speak on load — requires prior user interaction in Chrome
+window.addEventListener('load', function() {
+    setTimeout(speakScenario, 800);
+});
+
+// ── STT: SPEECH TO TEXT RESPONSE ──
+let recognition;
+let isListening = false;
+
+function toggleSpeech() {
+    if (isListening) {
+        stopSpeech();
+    } else {
+        startSpeech();
+    }
+}
+
+function startSpeech() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        alert('Speech recognition is not supported in this browser. Please use Chrome.');
+        return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-GB';
+
+    recognition.onstart = function() {
+        isListening = true;
+        const btn = document.getElementById('mic-btn');
+        btn.textContent = '⏹ Stop Speaking';
+        btn.style.background = 'var(--danger)';
+        btn.style.borderColor = 'var(--danger)';
+        document.getElementById('mic-status').textContent = 'Listening...';
+        document.getElementById('mic-status').style.color = 'var(--danger)';
+    };
+
+    recognition.onresult = function(event) {
+        let finalTranscript = '';
+        let interimTranscript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            if (event.results[i].isFinal) {
+                finalTranscript += event.results[i][0].transcript;
+            } else {
+                interimTranscript += event.results[i][0].transcript;
+            }
+        }
+
+        if (finalTranscript) {
+            document.getElementById('response-text').value += finalTranscript + ' ';
+        }
+        if (interimTranscript) {
+            document.getElementById('mic-status').textContent = interimTranscript;
+        }
+    };
+
+    recognition.onerror = function(event) {
+        document.getElementById('mic-status').textContent = 'Error: ' + event.error;
+        stopSpeech();
+    };
+
+    recognition.onend = function() {
+        if (isListening) {
+            recognition.start();
+        }
+    };
+
+    recognition.start();
+}
+
+function stopSpeech() {
+    isListening = false;
+    if (recognition) recognition.stop();
+    const btn = document.getElementById('mic-btn');
+    btn.textContent = '🎤 Start Speaking';
+    btn.style.background = 'var(--accent)';
+    btn.style.borderColor = 'var(--accent)';
+    btn.style.color = '#000';
+    document.getElementById('mic-status').textContent = 'Ready';
+    document.getElementById('mic-status').style.color = 'var(--muted)';
+}
+</script>
+
+{% endblock %}

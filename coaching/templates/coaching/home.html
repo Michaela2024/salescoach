@@ -1,0 +1,107 @@
+{% extends 'coaching/base.html' %}
+{% block title %}SalesCoach — Home{% endblock %}
+{% block content %}
+
+<div class="hero">
+    <div class="eyebrow">Sales Training</div>
+    <h1>Build confidence in<br><span>real-world conversations.</span></h1>
+    <p class="hero-desc">Practice difficult customer scenarios in a safe environment. Get detailed feedback on every response and track how your skills develop over time.</p>
+    <a href="{% url 'guide' %}" class="guide-link">Review the scoring criteria first</a>
+</div>
+
+<div class="section-label">Choose a scenario to practise</div>
+
+<form method="POST" action="{% url 'start_session' %}">
+    {% csrf_token %}
+    <div class="scenario-grid">
+
+        <!-- Angry Customer -->
+        <button type="submit" name="scenario_type" value="angry" class="scenario-btn">
+            <svg width="64" height="60" viewBox="0 0 64 60" fill="none">
+                <circle cx="32" cy="28" r="22" fill="#1a0808" stroke="#ff3b3b" stroke-width="1.5"/>
+                <line x1="16" y1="20" x2="26" y2="25" stroke="#ff3b3b" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="48" y1="20" x2="38" y2="25" stroke="#ff3b3b" stroke-width="2.5" stroke-linecap="round"/>
+                <rect x="18" y="26" width="10" height="4" rx="1" fill="#ff3b3b"/>
+                <rect x="36" y="26" width="10" height="4" rx="1" fill="#ff3b3b"/>
+                <path d="M20 38 L26 35 L38 35 L44 38" stroke="#ff3b3b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <line x1="8" y1="18" x2="13" y2="22" stroke="#ff3b3b" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.6"/>
+                <line x1="6" y1="24" x2="12" y2="25" stroke="#ff3b3b" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.4"/>
+                <line x1="56" y1="18" x2="51" y2="22" stroke="#ff3b3b" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.6"/>
+                <line x1="58" y1="24" x2="52" y2="25" stroke="#ff3b3b" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.4"/>
+            </svg>
+            <div><span class="type-tag" style="background:#1a0808;color:#ff3b3b;">High pressure</span></div>
+            <div class="btn-title">Angry Customer</div>
+            <div class="btn-desc">Practice staying calm, showing empathy, and de-escalating a tense situation</div>
+            <div class="btn-arrow">→</div>
+        </button>
+
+        <!-- Confused Customer -->
+        <button type="submit" name="scenario_type" value="confused" class="scenario-btn">
+            <svg width="64" height="60" viewBox="0 0 64 60" fill="none">
+                <rect x="8" y="8" width="48" height="44" rx="4" fill="#1a1400" stroke="#ffaa00" stroke-width="1" stroke-opacity="0.4"/>
+                <line x1="8" y1="22" x2="28" y2="22" stroke="#ffaa00" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.6"/>
+                <line x1="28" y1="22" x2="28" y2="36" stroke="#ffaa00" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.6"/>
+                <line x1="28" y1="36" x2="48" y2="36" stroke="#ffaa00" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.6"/>
+                <line x1="48" y1="36" x2="48" y2="22" stroke="#ffaa00" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.6"/>
+                <line x1="38" y1="22" x2="56" y2="22" stroke="#ffaa00" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.6"/>
+                <path d="M28 16 Q32 11 36 16 Q40 21 32 25 L32 30" stroke="#ffaa00" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                <circle cx="32" cy="36" r="2.5" fill="#ffaa00"/>
+                <path d="M13 42 Q13 50 20 50 Q27 50 27 42" stroke="#ffaa00" stroke-width="1.5" stroke-linecap="round" fill="none" stroke-dasharray="3 2"/>
+            </svg>
+            <div><span class="type-tag" style="background:#1a1400;color:#ffaa00;">Unclear needs</span></div>
+            <div class="btn-title">Confused Customer</div>
+            <div class="btn-desc">Practice listening carefully, asking the right questions, and explaining clearly</div>
+            <div class="btn-arrow">→</div>
+        </button>
+
+        <!-- Price Sensitive -->
+        <button type="submit" name="scenario_type" value="price_sensitive" class="scenario-btn">
+            <svg width="64" height="60" viewBox="0 0 64 60" fill="none">
+                <line x1="32" y1="6" x2="32" y2="46" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-opacity="0.6"/>
+                <line x1="10" y1="20" x2="54" y2="16" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/>
+                <line x1="10" y1="20" x2="10" y2="32" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.7"/>
+                <line x1="5" y1="32" x2="15" y2="32" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="4" y="32" width="12" height="8" rx="2" fill="#0a1a1f" stroke="#00e5ff" stroke-width="1.5"/>
+                <text x="7" y="40" font-family="DM Mono,monospace" font-size="8" fill="#00e5ff" font-weight="500">£</text>
+                <line x1="54" y1="16" x2="54" y2="24" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.7"/>
+                <line x1="49" y1="24" x2="59" y2="24" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="48" y="24" width="12" height="8" rx="2" fill="#0a1a1f" stroke="#00e5ff" stroke-width="1" stroke-opacity="0.5"/>
+                <circle cx="52" cy="28" r="1.5" fill="#00e5ff" fill-opacity="0.5"/>
+                <circle cx="56" cy="28" r="1.5" fill="#00e5ff" fill-opacity="0.5"/>
+                <path d="M26 46 Q32 50 38 46" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round" fill="none" stroke-opacity="0.5"/>
+                <line x1="32" y1="50" x2="32" y2="56" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.4"/>
+            </svg>
+            <div><span class="type-tag" style="background:#061a1f;color:#00e5ff;">Cost objection</span></div>
+            <div class="btn-title">Price-Sensitive</div>
+            <div class="btn-desc">Practice articulating value confidently without resorting to pressure or discounting</div>
+            <div class="btn-arrow">→</div>
+        </button>
+
+    </div>
+
+    <div class="how-row">
+        <div class="how-cell">
+            <div class="how-num">01</div>
+            <div class="how-text">
+                <strong>Practice safely</strong>
+                Face a realistic scenario and respond as you would on a real call
+            </div>
+        </div>
+        <div class="how-cell">
+            <div class="how-num">02</div>
+            <div class="how-text">
+                <strong>Get specific feedback</strong>
+                Receive detailed feedback on every dimension of your response
+            </div>
+        </div>
+        <div class="how-cell">
+            <div class="how-num">03</div>
+            <div class="how-text">
+                <strong>Track your progress</strong>
+                Retry scenarios and watch your scores improve over time
+            </div>
+        </div>
+    </div>
+
+</form>
+{% endblock %}
