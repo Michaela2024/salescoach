@@ -4,14 +4,14 @@ import google.generativeai as genai
 from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
 from .models import SalesSession, Scenario, Response, Score
-from .prompts import SCENARIO_PROMPT, JUDGE_PROMPT, COACHING_TIP_PROMPT
+from .prompts import SCENARIO_PROMPT, JUDGE_PROMPT
 import google.generativeai as genai
 
 
 # Temperature constants - defined here so they are easy to adjust
 SCENARIO_TEMPERATURE = 0.9
 JUDGE_TEMPERATURE = 0.0
-COACHING_TEMPERATURE = 0.7
+
 
 # Configure the Gemini API key
 genai.configure(api_key=settings.GEMINI_API_KEY)
@@ -23,7 +23,6 @@ def home(request):
     No database queries needed - just renders the template.
     """
     return render(request, 'coaching/home.html')
-
 
 def start_session(request):
     """
@@ -38,32 +37,35 @@ def start_session(request):
             scenario_type=scenario_type
         )
 
-        # Step 2 - Build the scenario generator prompt
-        prompt = SCENARIO_PROMPT.replace('{scenario_type}', scenario_type)
-
-        # Step 3 - Call Gemini to generate the scenario
-        model = genai.GenerativeModel('gemini-2.0-flash')
-        gemini_response = model.generate_content(
-            prompt,
-            generation_config=genai.GenerationConfig(
-                temperature=SCENARIO_TEMPERATURE
+        # Step 2 - Get scenario text
+        if settings.DEMO_MODE:
+            demo_scenarios = {
+                'angry': "I ordered a laptop from you FIVE DAYS AGO. I paid for next-day delivery because I need it for a presentation on Monday. It is now Friday. No laptop. No email. No update. I have called TWICE and both times I was told someone would call me back. Nobody has. I am about to cancel my entire corporate account.",
+                'confused': "Hi, so I got an email about my subscription renewing but I thought I cancelled it? Or maybe I changed it to the cheaper plan, I can't remember. Anyway it charged me forty-nine pounds and I think it should have been twenty-nine, or maybe nothing if I did cancel it. Can you check? I might also need to add another user, my colleague Sarah, but only if we're staying on the plan.",
+                'price_sensitive': "I've been with you for three years now and I've just been quoted twelve hundred pounds for renewal. To be honest I've had a look at what CompetitorX are offering and they're coming in at eight hundred for the same spec. I'd rather stay with you but I can't justify a four hundred pound difference to my finance team.",
+            }
+            scenario_text = demo_scenarios.get(scenario_type, demo_scenarios['angry'])
+        else:
+            prompt = SCENARIO_PROMPT.replace('{scenario_type}', scenario_type)
+            model = genai.GenerativeModel('gemini-3.6-flash')
+            gemini_response = model.generate_content(
+                prompt,
+                generation_config=genai.GenerationConfig(
+                    temperature=SCENARIO_TEMPERATURE
+                )
             )
-        )
-        scenario_text = gemini_response.text.strip()
+            scenario_text = gemini_response.text.strip()
 
-        # Step 4 - Save the scenario to the database
+        # Step 3 - Save the scenario to the database
         scenario = Scenario.objects.create(
             session=session,
             text=scenario_text
         )
 
-        # Step 5 - Redirect to the session page
+        # Step 4 - Redirect to the session page
         return redirect('session', scenario_id=scenario.id)
 
-    # If someone visits this URL directly without a form submission
-    # send them back to the home page
     return redirect('home')
-
 
 def session(request, scenario_id):
     """
@@ -80,7 +82,6 @@ def session(request, scenario_id):
         'scenario': scenario,
         'attempt_number': attempt_number,
     })
-
 
 def submit_response(request, scenario_id):
     """
@@ -103,10 +104,9 @@ def submit_response(request, scenario_id):
 
         # Step 3 - Build the judge prompt
         judge_prompt = JUDGE_PROMPT.replace('{scenario}', scenario.text).replace('{response}', response_text)
-        
 
         # Step 4 - Call the judge
-        model = genai.GenerativeModel('gemini-2.0-flash')
+        model = genai.GenerativeModel('gemini-3.6-flash')
         judge_response = model.generate_content(
             judge_prompt,
             generation_config=genai.GenerationConfig(
@@ -115,21 +115,17 @@ def submit_response(request, scenario_id):
         )
 
         # Step 5 - Parse the JSON response
-        # Step 5 - Parse the JSON response
         raw_json = judge_response.text.strip()
 
-        # Print raw response to terminal so we can see what Gemini returned
         print("=== GEMINI RAW RESPONSE ===")
         print(raw_json)
         print("=== END RESPONSE ===")
 
-        # Strip markdown code fences if present
         if '```' in raw_json:
             lines = raw_json.split('\n')
             lines = [l for l in lines if not l.strip().startswith('```')]
             raw_json = '\n'.join(lines)
 
-        # Find the JSON object
         start = raw_json.find('{')
         end = raw_json.rfind('}')
         if start != -1 and end != -1:
@@ -144,41 +140,7 @@ def submit_response(request, scenario_id):
             print("=== END ERROR ===")
             raise
 
-        # Step 6 - Work out the weakest dimension for coaching tip
-        dimensions = {
-            'Acknowledgement': (
-                scores['acknowledgement']['score'],
-                scores['acknowledgement']['feedback']
-            ),
-            'Tone and Politeness': (
-                scores['tone']['score'],
-                scores['tone']['feedback']
-            ),
-            'Clarity': (
-                scores['clarity']['score'],
-                scores['clarity']['feedback']
-            ),
-            'Solution Orientation': (
-                scores['solution_orientation']['score'],
-                scores['solution_orientation']['feedback']
-            ),
-        }
-        weakest_dimension = min(dimensions, key=lambda d: dimensions[d][0])
-        weakest_score = dimensions[weakest_dimension][0]
-        weakest_feedback = dimensions[weakest_dimension][1]
-
-        # Step 7 - Generate coaching tip
-        coaching_prompt = COACHING_TIP_PROMPT.replace('{total_score}', str(scores['total_score'])).replace('{weakest_dimension}', weakest_dimension).replace('{weakest_score}', str(weakest_score)).replace('{weakest_feedback}', weakest_feedback)
-        
-        coaching_response = model.generate_content(
-            coaching_prompt,
-            generation_config=genai.GenerationConfig(
-                temperature=COACHING_TEMPERATURE
-            )
-        )
-        coaching_tip = coaching_response.text.strip()
-
-        # Step 8 - Save the score to the database
+        # Step 6 - Save the score to the database
         Score.objects.create(
             response=response,
             acknowledgement_score=scores['acknowledgement']['score'],
@@ -196,10 +158,11 @@ def submit_response(request, scenario_id):
             promises_result=scores['false_promises']['result'],
             promises_feedback=scores['false_promises']['feedback'],
             overall_summary=scores['overall_summary'],
-            total_score=scores['total_score']
+            total_score=scores['total_score'],
+            coaching_tip=scores.get('coaching_tip', '')
         )
 
-        # Step 9 - Redirect to scorecard
+        # Step 7 - Redirect to scorecard
         return redirect('scorecard', response_id=response.id)
 
     return redirect('home')

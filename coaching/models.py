@@ -72,6 +72,7 @@ class Score(models.Model):
     # Summary and total
     overall_summary = models.TextField()
     total_score = models.IntegerField()
+    coaching_tip = models.TextField(default='')
 
     created_at = models.DateTimeField(auto_now_add=True)
 

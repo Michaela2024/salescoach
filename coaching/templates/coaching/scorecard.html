@@ -64,7 +64,7 @@
     <p style="color: #666; margin-bottom: 1.5rem;">
         {{ score.clarity_feedback }}</p>
 
-    <p><strong>Solution Orientation</strong> — 
+    <p><strong>Resolution Effectiveness</strong>  — 
         {{ score.solution_score }}/5</p>
     <div class="score-bar">
         <div class="score-fill" 
@@ -101,6 +101,16 @@
     </p>
     <p style="color: #666;">{{ score.promises_feedback }}</p>
 </div>
+
+{% if score.coaching_tip %}
+<div class="card">
+    <h2>Coaching Tip</h2>
+    <div class="summary-box">
+        <p>{{ score.coaching_tip }}</p>
+    </div>
+</div>
+{% endif %}
+
 
 {% if score.total_score < 12 %}
 <div style="background: var(--surface); border: 1px solid var(--border); 

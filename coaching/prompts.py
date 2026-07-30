@@ -1,4 +1,3 @@
-
 SCENARIO_PROMPT = """
 You are a sales training scenario generator. Generate a realistic 
 difficult customer situation for a salesperson to practise with.
@@ -83,12 +82,19 @@ Score 3: Clear enough but could be more concise
 Score 4: Clear and well structured
 Score 5: Concise, direct, leaves no ambiguity about next steps
 
-### DIMENSION 4: Solution Orientation
-Score 1: No attempt to resolve or move forward
-Score 2: Expresses willingness to help but offers nothing concrete
-Score 3: Vague suggestion of a solution
-Score 4: Concrete next step offered
-Score 5: Concrete next step offered with clear timeline or ownership
+### DIMENSION 4: Resolution Effectiveness
+Evaluate whether the response actually addresses the customer's 
+primary goal and constraints.
+Score 1: Does not address the customer's real problem or ignores 
+critical constraints (e.g. urgency, deadlines, budget, safety).
+Score 2: Acknowledges the need but proposes a solution that is 
+largely impractical or unlikely to help.
+Score 3: Partially addresses the customer's goal but overlooks an 
+important constraint or leaves major gaps.
+Score 4: Provides a practical solution that addresses the customer's 
+primary goal, with only minor omissions.
+Score 5: Provides a realistic, actionable solution that fully 
+addresses the customer's goal, constraints, and next steps.
 
 ## PASS/FAIL CHECKS
 
@@ -112,6 +118,15 @@ or unverifiable.
 Examples of FAIL: "I guarantee this will be fixed today", 
 "You will definitely get a refund", "This will never happen again"
 PASS if none detected.
+
+## COACHING TIP
+After scoring, write one specific, actionable coaching tip targeting 
+the weakest scoring dimension.
+- Address the salesperson directly as "you"
+- Reference what they actually did or failed to do
+- Give a concrete example of what a stronger response would sound like
+- Keep it to 2-3 sentences maximum
+- Do not start with "Great job" or any positive preamble
 
 ## IMPORTANT INSTRUCTIONS
 - Judge substance and behaviour, not writing quality
@@ -154,26 +169,7 @@ PASS if none detected.
     "feedback": "what was detected or confirmed absent"
   },
   "overall_summary": "two sentences maximum: one strength, one priority to improve",
-  "total_score": 12
+  "total_score": 12,
+  "coaching_tip": "your specific, actionable coaching tip here"
 }
-"""
-
-COACHING_TIP_PROMPT = """
-You are a sales coach reviewing a scored evaluation.
-
-The salesperson scored {total_score} out of 20.
-
-Their weakest dimension was {weakest_dimension} with a score 
-of {weakest_score} out of 5.
-
-The feedback for that dimension was: {weakest_feedback}
-
-Write one specific, actionable coaching tip to help them improve 
-that dimension next time. 
-
-- Address them directly as "you"
-- Reference what they actually did or failed to do
-- Give a concrete example of what good looks like
-- Keep it to 2-3 sentences maximum
-- Do not start with "Great job" or any positive preamble
 """

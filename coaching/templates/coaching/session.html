@@ -7,7 +7,7 @@
 
 <div class="card">
     <h2>Customer Scenario</h2>
-    <p id="scenario-text" style="font-size:14px; color:#efefef; line-height:1.8;">
+    <p id="scenario-text" style="font-size:15px; color:#1a1a1a; line-height:1.8;">
         {{ scenario.text }}
     </p>
     <div style="margin-top:1rem;">
@@ -17,25 +17,62 @@
     </div>
 </div>
 
+<div class="card" style="cursor:pointer;" onclick="this.querySelector('.guide-content').classList.toggle('open'); this.querySelector('.guide-toggle').classList.toggle('open');">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h2 style="margin-bottom:0;">Scoring Criteria</h2>
+        <span class="guide-toggle" style="font-family:var(--mono); font-size:14px; color:var(--muted); transition:transform 0.2s;">▶</span>
+    </div>
+    <div class="guide-content" style="display:none; margin-top:1rem;">
+        <div class="dim-block">
+            <div class="dim-name">Acknowledgement</div>
+            <p class="dim-feedback">Does the response name the customer's specific situation and validate their feeling before solving?</p>
+            <div class="guide-level"><span class="guide-score">1</span><span class="guide-desc">Ignores the concern, jumps straight to defence or pitch</span></div>
+            <div class="guide-level"><span class="guide-score">3</span><span class="guide-desc">Acknowledges briefly but moves on too quickly</span></div>
+            <div class="guide-level"><span class="guide-score">5</span><span class="guide-desc">Names the situation, validates the feeling, pauses before solving</span></div>
+        </div>
+        <div class="dim-block">
+            <div class="dim-name">Tone and Politeness</div>
+            <p class="dim-feedback">Is the response warm, respectful, and does it make the customer feel valued?</p>
+            <div class="guide-level"><span class="guide-score">1</span><span class="guide-desc">Defensive, dismissive, or passive-aggressive</span></div>
+            <div class="guide-level"><span class="guide-score">3</span><span class="guide-desc">Professional but neutral, no warmth</span></div>
+            <div class="guide-level"><span class="guide-score">5</span><span class="guide-desc">Genuinely courteous, makes the customer feel valued as a person</span></div>
+        </div>
+        <div class="dim-block">
+            <div class="dim-name">Clarity</div>
+            <p class="dim-feedback">Is the response concise and direct with clear next steps?</p>
+            <div class="guide-level"><span class="guide-score">1</span><span class="guide-desc">Confusing, rambling, or contradictory</span></div>
+            <div class="guide-level"><span class="guide-score">3</span><span class="guide-desc">Clear enough but could be more concise</span></div>
+            <div class="guide-level"><span class="guide-score">5</span><span class="guide-desc">Concise, direct, leaves no ambiguity about next steps</span></div>
+        </div>
+        <div class="dim-block">
+            <div class="dim-name">Resolution Effectiveness</div>
+            <p class="dim-feedback">Does the response address the customer's real problem with a practical, actionable solution?</p>
+            <div class="guide-level"><span class="guide-score">1</span><span class="guide-desc">Does not address the real problem or ignores critical constraints</span></div>
+            <div class="guide-level"><span class="guide-score">3</span><span class="guide-desc">Partially addresses the goal but overlooks important constraints</span></div>
+            <div class="guide-level"><span class="guide-score">5</span><span class="guide-desc">Realistic, actionable solution that fully addresses goal, constraints, and next steps</span></div>
+        </div>
+        <div style="border-top:1px solid var(--border); padding-top:1rem; margin-top:0.5rem;">
+            <div class="dim-name" style="color:var(--danger); margin-bottom:0.5rem;">Automatic Fails</div>
+            <p class="dim-feedback">Pressure language, blaming or dismissing the customer, or making false promises will be flagged regardless of your score.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .guide-content.open { display:block !important; }
+    .guide-toggle.open { transform: rotate(90deg); }
+</style>
+
 <div class="card">
     <h2>Your Response</h2>
     <p>Respond as you would on a real call. You will be scored on acknowledgement, tone, clarity, and solution orientation.</p>
     <form method="POST" action="{% url 'submit_response' scenario.id %}">
         {% csrf_token %}
 
-        <div style="margin-top:1rem; display:flex; gap:0.75rem; align-items:center;">
-            <button type="button" id="mic-btn" class="btn btn-primary" onclick="toggleSpeech()">
-                🎤 Start Speaking
-            </button>
-            <span id="mic-status" style="font-family:var(--mono); font-size:10px;
-                  color:var(--muted); letter-spacing:0.1em; text-transform:uppercase;">
-                Ready
-            </span>
-        </div>
 
         <textarea name="response_text"
           id="response-text"
-          placeholder="Your spoken response will appear here, or type directly..."></textarea>
+          placeholder="Type your response as you would say it on a real call..."></textarea>
 
         <div class="btn-row">
             <button type="submit" class="btn btn-primary">Submit Response</button>
@@ -81,90 +118,14 @@ function stopScenario() {
     btn.onclick = speakScenario;
 }
 
-// Auto-speak on load — requires prior user interaction in Chrome
-window.addEventListener('load', function() {
-    setTimeout(speakScenario, 800);
+// ── LOADING STATE ON SUBMIT ──
+document.querySelector('form[action*="submit"]').addEventListener('submit', function() {
+    const btn = this.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = 'Scoring your response...';
+    btn.style.opacity = '0.6';
+    btn.style.cursor = 'wait';
 });
-
-// ── STT: SPEECH TO TEXT RESPONSE ──
-let recognition;
-let isListening = false;
-
-function toggleSpeech() {
-    if (isListening) {
-        stopSpeech();
-    } else {
-        startSpeech();
-    }
-}
-
-function startSpeech() {
-    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-        alert('Speech recognition is not supported in this browser. Please use Chrome.');
-        return;
-    }
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    recognition = new SpeechRecognition();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = 'en-GB';
-
-    recognition.onstart = function() {
-        isListening = true;
-        const btn = document.getElementById('mic-btn');
-        btn.textContent = '⏹ Stop Speaking';
-        btn.style.background = 'var(--danger)';
-        btn.style.borderColor = 'var(--danger)';
-        document.getElementById('mic-status').textContent = 'Listening...';
-        document.getElementById('mic-status').style.color = 'var(--danger)';
-    };
-
-    recognition.onresult = function(event) {
-        let finalTranscript = '';
-        let interimTranscript = '';
-
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-            if (event.results[i].isFinal) {
-                finalTranscript += event.results[i][0].transcript;
-            } else {
-                interimTranscript += event.results[i][0].transcript;
-            }
-        }
-
-        if (finalTranscript) {
-            document.getElementById('response-text').value += finalTranscript + ' ';
-        }
-        if (interimTranscript) {
-            document.getElementById('mic-status').textContent = interimTranscript;
-        }
-    };
-
-    recognition.onerror = function(event) {
-        document.getElementById('mic-status').textContent = 'Error: ' + event.error;
-        stopSpeech();
-    };
-
-    recognition.onend = function() {
-        if (isListening) {
-            recognition.start();
-        }
-    };
-
-    recognition.start();
-}
-
-function stopSpeech() {
-    isListening = false;
-    if (recognition) recognition.stop();
-    const btn = document.getElementById('mic-btn');
-    btn.textContent = '🎤 Start Speaking';
-    btn.style.background = 'var(--accent)';
-    btn.style.borderColor = 'var(--accent)';
-    btn.style.color = '#000';
-    document.getElementById('mic-status').textContent = 'Ready';
-    document.getElementById('mic-status').style.color = 'var(--muted)';
-}
 </script>
 
 {% endblock %}
